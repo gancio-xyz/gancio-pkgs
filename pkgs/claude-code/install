@@ -1,0 +1,19 @@
+# Eseguito da "pkg install claude-code" sul tablet (cartella del pacchetto).
+set -e
+[ -e /lib/ld-musl-aarch64.so.1 ] || { echo "this gancio image has no musl loader: update gancio first"; exit 1; }
+B=https://downloads.claude.ai/claude-code-releases
+P=linux-arm64-musl
+V=$(curl -fsSL "$B/latest")
+case "$V" in [0-9]*.[0-9]*.[0-9]*) ;; *) echo "unexpected version: $V"; exit 1 ;; esac
+SUM=$(curl -fsSL "$B/$V/manifest.json" | tr -d ' \n' |
+	sed -n "s/.*\"$P\":{[^}]*\"checksum\":\"\([0-9a-f]\{64\}\)\".*/\1/p")
+[ ${#SUM} = 64 ] || { echo "no checksum for $P in the manifest"; exit 1; }
+T=/data/pkg/cache/claude-$V
+echo "downloading Claude Code $V (about 340 MB)..."
+curl -fL --progress-bar -o "$T" "$B/$V/$P/claude"
+echo "$SUM  $T" | sha256sum -c -s || { rm -f "$T"; echo "checksum mismatch: download corrupted"; exit 1; }
+chmod 755 "$T"
+# come l'installer ufficiale: "claude install" mette il programma in ~/.local
+"$T" install || { rm -f "$T"; exit 1; }
+rm -f "$T"
+echo "Claude Code $V ready: type claude"

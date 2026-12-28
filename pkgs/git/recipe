@@ -1,0 +1,26 @@
+VERSION=2.47.1
+DESC="version control (with https and ssh)"
+build() {
+	dep_curl; dep_zlib; dep_openssl
+	src git-2.47.1.tar.xz https://www.kernel.org/pub/software/scm/git/git-2.47.1.tar.xz \
+		f3d8f9bb23ae392374e91cd9d395970dabc5b9c5ee72f39884613cd84a6ed310
+	unpack git-2.47.1.tar.xz
+	cat > config.mak <<MAK
+prefix = $PREFIX
+CFLAGS = -Os -I$P/include
+LDFLAGS = -static -L$P/lib
+NO_PERL = 1
+NO_PYTHON = 1
+NO_TCLTK = 1
+NO_GETTEXT = 1
+NO_EXPAT = 1
+NO_INSTALL_HARDLINKS = 1
+NO_REGEX = NeedsStartEnd
+CURL_CONFIG = $P/bin/curl-config
+CURL_LDFLAGS = -L$P/lib -lcurl -lssl -lcrypto -lz
+OPENSSLDIR = $P
+ZLIB_PATH = $P
+MAK
+	quiet make -j$J all; quiet make install DESTDIR=$D; lic COPYING
+	rm -rf $D$PREFIX/share/perl5 $D$PREFIX/share/gitweb $D$PREFIX/share/git-gui $D$PREFIX/share/gitk
+}

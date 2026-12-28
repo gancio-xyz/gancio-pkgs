@@ -1,0 +1,10 @@
+VERSION=14.1.1
+DESC="rg: very fast recursive search (grep)"
+build() {
+	apk add -q cargo >/dev/null
+	src ripgrep-14.1.1.tar.gz https://github.com/BurntSushi/ripgrep/archive/refs/tags/14.1.1.tar.gz \
+		4dad02a2f9c8c3c8d89434e47337aa654cb0e2aa50e806589132f186bf5c2b66
+	unpack ripgrep-14.1.1.tar.gz
+	RUSTFLAGS="-C target-feature=+crt-static" quiet cargo build --release --locked
+	cp target/release/rg $D$PREFIX/bin/; lic LICENSE-MIT UNLICENSE
+}

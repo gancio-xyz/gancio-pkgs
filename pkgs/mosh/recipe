@@ -1,0 +1,16 @@
+VERSION=1.4.0
+DESC="mobile shell: ssh that survives sleep and network changes"
+build() {
+	dep_protobuf; dep_ncurses; dep_openssl; dep_zlib
+	src mosh-1.4.0.tar.gz https://github.com/mobile-shell/mosh/releases/download/mosh-1.4.0/mosh-1.4.0.tar.gz \
+		872e4b134e5df29c8933dff12350785054d2fd2839b5ae6b5587b14db1465ddd
+	unpack mosh-1.4.0.tar.gz
+	quiet ./configure --prefix=$PREFIX --enable-static-libraries --disable-hardening --disable-server --with-crypto-library=openssl \
+		PROTOC=$P/bin/protoc CPPFLAGS="-I$P/include -I$P/include/ncursesw" LDFLAGS="-L$P/lib -static" \
+		CXXFLAGS=-Os
+	# solo src/: il wrapper "mosh" e' in perl (sul tablet non c'e'); lo sostituisce
+	# "remote NAME mosh" di gancio, che avvia mosh-server via ssh e poi mosh-client
+	# --enable-static-libraries chiude con -Wl,-Bdynamic: con -static diventa un eseguibile rotto
+	find . -name Makefile | xargs sed -i 's/-Wl,-Bdynamic//g'
+	quiet make VERSION; quiet make -j$J -C src LDFLAGS="-L$P/lib -static"; quiet make -C src install DESTDIR=$D; lic COPYING
+}

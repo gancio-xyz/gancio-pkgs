@@ -1,0 +1,16 @@
+VERSION=1
+DESC="Claude Code (installer: downloads the official linux-arm64-musl build from Anthropic)"
+# Claude Code non e' open source: qui non c'e' il programma, solo l'installatore.
+# Al momento dell'installazione scarica da downloads.claude.ai l'ultima versione e ne
+# controlla lo sha256 col manifest ufficiale (come https://claude.ai/install.sh).
+# Serve /lib/ld-musl-aarch64.so.1 (nell'immagine di gancio).
+STATIC_CHECK=0
+build() {
+	cat > $D$PREFIX/bin/claude <<'SH'
+#!/bin/sh
+# avvia Claude Code installato da "pkg install claude-code" (si aggiorna da solo)
+[ -x /root/.local/bin/claude ] || { echo "claude is not installed: pkg install claude-code"; exit 1; }
+exec /root/.local/bin/claude "$@"
+SH
+	chmod 755 $D$PREFIX/bin/claude
+}

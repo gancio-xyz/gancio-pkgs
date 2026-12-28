@@ -1,0 +1,11 @@
+VERSION=1.7.1
+DESC="command-line JSON processor"
+build() {
+	src jq-1.7.1.tar.gz https://github.com/jqlang/jq/releases/download/jq-1.7.1/jq-1.7.1.tar.gz \
+		478c9ca129fd2e3443fe27314b455e211e0d8c60bc8ff7df703873deeee580c2
+	unpack jq-1.7.1.tar.gz
+	quiet ./configure --prefix=$PREFIX --with-oniguruma=builtin --disable-shared --enable-static \
+		--enable-all-static --disable-docs --disable-maintainer-mode CFLAGS=-Os
+	quiet make -j$J LDFLAGS=-all-static; quiet make install DESTDIR=$D; lic COPYING
+	rm -rf $D$PREFIX/include $D$PREFIX/lib
+}

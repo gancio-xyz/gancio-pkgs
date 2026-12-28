@@ -1,0 +1,11 @@
+VERSION=3.3.0
+DESC="fast file copying, local and over ssh"
+build() {
+	src rsync-3.3.0.tar.gz https://download.samba.org/pub/rsync/src/rsync-3.3.0.tar.gz \
+		7399e9a6708c32d678a72a63219e96f23be0be2336e50fd1348498d07041df90
+	unpack rsync-3.3.0.tar.gz
+	quiet ./configure --prefix=$PREFIX --disable-openssl --disable-xxhash --disable-zstd \
+		--disable-lz4 --disable-md2man --with-included-popt --with-included-zlib \
+		CFLAGS=-Os LDFLAGS=-static
+	quiet make -j$J; quiet make install DESTDIR=$D; lic COPYING
+}

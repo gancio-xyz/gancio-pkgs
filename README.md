@@ -1,13 +1,28 @@
 # gancio-pkgs
 
-Pacchetti per **gancio**, il Linux scritto da noi per il tablet Lenovo TB-X306X (aarch64).
+Packages for **gancio**, our own Linux for the Lenovo TB-X306X tablet (aarch64).
 
-Ogni pacchetto e' compilato dai sorgenti ufficiali (sha256 verificato), statico (musl),
-per `aarch64`. Sul tablet si installa con `pkg install NOME`.
+Every package is built from the official sources (sha256 checked), statically
+linked (musl), for `aarch64`. On the tablet: `pkg install NAME` (`man pkg`).
 
-- `pkgs/NOME/recipe`: versione, sorgente, sha256 e comandi di compilazione
-- Releases: i pacchetti compilati (`NOME-VERSIONE.tar.gz`), l'indice `index.txt` firmato
-  e le sorgenti originali (per le licenze GPL)
+| Package | Version | What |
+|---|---|---|
+| htop | 3.3.0 | interactive process viewer |
+| jq | 1.7.1 | command-line JSON processor |
+| rsync | 3.3.0 | fast file copying, local and over ssh |
+| ripgrep | 14.1.1 | `rg`: very fast recursive search |
+| git | 2.47.1 | version control (https and ssh) |
+| mosh | 1.4.0 | `mosh-client`: ssh that survives sleep and network changes |
+| claude-code | installer | downloads the official Claude Code build from Anthropic and checks its sha256 |
 
-Le licenze di ogni programma sono quelle dei progetti originali (file `LICENSE*`
-dentro ogni pacchetto).
+## How it works
+- `pkgs/NAME/recipe`: version, source URL + sha256, build steps (`build.sh NAME`, Alpine aarch64 container)
+- `publish.sh`: writes `index.txt` (name, version, file, sha256, size, description),
+  signs it with ed25519 (`index.txt.sig`) and uploads everything to the
+  [`packages` release](https://github.com/gancio-xyz/gancio-pkgs/releases/tag/packages),
+  together with the original source archives.
+- The tablet checks the index signature with the public key built into the gancio
+  image, then the sha256 of every download.
+
+Licenses: those of the original projects (`share/licenses/NAME` inside each package).
+Claude Code is not open source: this repository only contains its installer script.
