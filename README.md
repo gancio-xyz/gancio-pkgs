@@ -13,6 +13,8 @@ linked (musl), for `aarch64`. On the tablet: `pkg install NAME` (`man pkg`).
 | ripgrep | 14.1.1 | `rg`: very fast recursive search |
 | git | 2.47.1 | version control (https and ssh) |
 | mosh | 1.4.0 | `mosh-client`: ssh that survives sleep and network changes |
+| curl | 8.11.1 | transfer data from URLs (https, certificate checks) |
+| neovim | 0.10.3 | `nvim`: modern vim editor |
 | claude-code | installer | downloads the official Claude Code build from Anthropic and checks its sha256 |
 
 ## How it works

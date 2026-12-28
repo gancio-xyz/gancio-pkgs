@@ -1,0 +1,15 @@
+VERSION=0.10.3
+DESC="nvim: modern vim editor"
+build() {
+	src neovim-0.10.3.tar.gz https://github.com/neovim/neovim/archive/refs/tags/v0.10.3.tar.gz \
+		39fab47d241da7b9418823cc563c689d522c1c4b2def04036393834f3f1ca94c
+	unpack neovim-0.10.3.tar.gz
+	# dipendenze (luajit, libuv, tree-sitter...): le scarica cmake.deps con i suoi sha256
+	quiet cmake -S cmake.deps -B .deps -G Ninja -DCMAKE_BUILD_TYPE=Release
+	quiet cmake --build .deps
+	quiet cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$PREFIX \
+		-DENABLE_LIBINTL=OFF -DENABLE_TRANSLATIONS=OFF -DCMAKE_EXE_LINKER_FLAGS=-static
+	quiet cmake --build build
+	DESTDIR=$D quiet cmake --install build; lic LICENSE.txt
+	rm -rf $D$PREFIX/share/man $D$PREFIX/lib/nvim/parser/*.so 2>/dev/null || true
+}
