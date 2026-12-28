@@ -1,6 +1,9 @@
 # Eseguito da "pkg install claude-code" sul tablet (cartella del pacchetto).
 set -e
 [ -e /lib/ld-musl-aarch64.so.1 ] || { echo "this gancio image has no musl loader: update gancio first"; exit 1; }
+# il manifest di Anthropic non e' firmato da noi: serve https con controllo dei certificati
+command -v curl >/dev/null 2>&1 || pkg install curl
+PATH=/data/bin:$PATH
 B=https://downloads.claude.ai/claude-code-releases
 P=linux-arm64-musl
 V=$(curl -fsSL "$B/latest")
