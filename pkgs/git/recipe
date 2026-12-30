@@ -1,10 +1,10 @@
-VERSION=2.47.1
+VERSION=2.98.0
 DESC="version control (with https and ssh)"
 build() {
 	dep_curl; dep_zlib; dep_openssl
-	src git-2.47.1.tar.xz https://www.kernel.org/pub/software/scm/git/git-2.47.1.tar.xz \
-		f3d8f9bb23ae392374e91cd9d395970dabc5b9c5ee72f39884613cd84a6ed310
-	unpack git-2.47.1.tar.xz
+	src git-2.98.0.tar.xz https://www.kernel.org/pub/software/scm/git/git-2.98.0.tar.xz \
+		e47d8a27b093a7f1c3bb7dd0b11af9a9f187b14b62349033f45e7e3c7ad15725
+	unpack git-2.98.0.tar.xz
 	cat > config.mak <<MAK
 prefix = $PREFIX
 CFLAGS = -Os -I$P/include

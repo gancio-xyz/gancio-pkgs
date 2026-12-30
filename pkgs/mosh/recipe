@@ -1,4 +1,4 @@
-VERSION=1.4.0
+VERSION=1.4.0-2
 DESC="mobile shell: ssh that survives sleep and network changes"
 build() {
 	dep_protobuf; dep_ncurses; dep_openssl; dep_zlib

@@ -21,16 +21,16 @@ quiet() { "$@" >/tmp/log 2>&1 || { tail -40 /tmp/log; exit 1; }; }
 
 dep_zlib() {
 	[ -f $P/.zlib ] && return
-	src zlib-1.3.1.tar.gz https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz \
-		9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23
-	unpack zlib-1.3.1.tar.gz; CFLAGS=-Os quiet ./configure --prefix=$P --static
+	src zlib-1.4.tar.gz https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz \
+		02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584
+	unpack zlib-1.4.tar.gz; CFLAGS=-Os quiet ./configure --prefix=$P --static
 	quiet make -j$J install; touch $P/.zlib; cd $ROOT
 }
 dep_ncurses() {
 	[ -f $P/.ncurses ] && return
-	src ncurses-6.5.tar.gz https://ftp.gnu.org/gnu/ncurses/ncurses-6.5.tar.gz \
-		136d91bc269a9a5785e5f9e980bc76ab57428f604ce3e5a5a90cebc767971cc6
-	unpack ncurses-6.5.tar.gz
+	src ncurses-6.6.tar.gz https://ftp.gnu.org/gnu/ncurses/ncurses-6.6.tar.gz \
+		355b4cbbed880b0381a04c46617b7656e362585d52e9cf84a67e2009b749ff11
+	unpack ncurses-6.6.tar.gz
 	CFLAGS=-Os quiet ./configure --prefix=$P --without-shared --without-debug --without-ada \
 		--without-cxx-binding --without-manpages --without-progs --without-tests \
 		--enable-widec --enable-pc-files --with-pkg-config-libdir=$P/lib/pkgconfig \
@@ -40,21 +40,21 @@ dep_ncurses() {
 }
 dep_openssl() {
 	[ -f $P/.openssl ] && return
-	src openssl-3.0.15.tar.gz https://github.com/openssl/openssl/releases/download/openssl-3.0.15/openssl-3.0.15.tar.gz \
-		23c666d0edf20f14249b3d8f0368acaee9ab585b09e1de82107c66e1f3ec9533
-	unpack openssl-3.0.15.tar.gz
-	quiet ./Configure linux-aarch64 no-shared no-tests no-engine no-dso no-legacy \
+	src openssl-3.5.10.tar.gz https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz \
+		809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03
+	unpack openssl-3.5.10.tar.gz
+	quiet ./Configure linux-aarch64 no-shared no-tests no-engine no-dso no-legacy no-docs no-apps \
 		--prefix=$P --libdir=lib --openssldir=/etc/ssl -Os
 	quiet make -j$J; quiet make install_sw; touch $P/.openssl; cd $ROOT
 }
 dep_curl() {	# libcurl (per git via https)
 	[ -f $P/.curl ] && return
 	dep_openssl; dep_zlib
-	src curl-8.11.1.tar.xz https://curl.se/download/curl-8.11.1.tar.xz \
-		c7ca7db48b0909743eaef34250da02c19bc61d4f1dcedd6603f109409536ab56
-	unpack curl-8.11.1.tar.xz
+	src curl-8.24.0.tar.xz https://curl.se/download/curl-8.24.0.tar.xz \
+		fc2186817a3966cc99567da5d7284bcd5ed0538d654a634f666ebeeeebe4b174
+	unpack curl-8.24.0.tar.xz
 	quiet ./configure --prefix=$P --disable-shared --enable-static --with-openssl=$P \
-		--with-zlib=$P --without-libpsl --without-brotli --without-zstd --without-libidn2 \
+		--with-zlib=$P --without-libpsl --without-brotli --without-zstd --without-libidn2 --disable-idn \
 		--without-nghttp2 --disable-ldap --disable-manual --disable-docs \
 		--with-ca-bundle=/etc/ssl/certs/ca-certificates.crt CFLAGS=-Os
 	quiet make -j$J; quiet make install; touch $P/.curl; cd $ROOT

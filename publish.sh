@@ -12,12 +12,17 @@ for m in out/*.meta; do
 	printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$name" "$ver" "$file" "$sum" "$size" "$desc" >> out/index.txt
 done
 sort -o out/index.txt out/index.txt
-docker run --rm -v "$PWD/out":/o -v "$KEY":/k.pem:ro alpine:3.21 sh -c \
-	'apk add -q openssl >/dev/null; openssl pkeyutl -sign -rawin -inkey /k.pem -in /o/index.txt | base64 -w0 > /o/index.txt.sig'
+# prima riga: quando e' stato fatto. "pkg" rifiuta un elenco piu' vecchio di quello che ha gia', cosi'
+# nessuno puo' riproporre un elenco vecchio (firmato bene) con programmi che hanno falle note
+{ printf '#serial\t%s\n' "$(date +%s)"; cat out/index.txt; } > out/index.new && mv out/index.new out/index.txt
+docker run --rm --entrypoint /bin/sh -v "$PWD/out":/o -v "$KEY":/k.pem:ro ${SIGN_IMAGE:-$(docker image inspect gancio-pbuild >/dev/null 2>&1 && echo gancio-pbuild || echo alpine:3.21)} -c \
+	'command -v openssl >/dev/null || apk add -q openssl >/dev/null; openssl pkeyutl -sign -rawin -inkey /k.pem -in /o/index.txt | base64 -w0 > /o/index.txt.sig'
+[ "${1:-}" != index ] || exit 0	# solo indice e firma, per provarlo da un server locale
 gh release view packages >/dev/null 2>&1 || gh release create packages --title "packages" \
 	--notes "Pacchetti per gancio (aarch64, statici). Indice: index.txt (firmato: index.txt.sig). Sorgenti originali allegate."
 files="out/index.txt out/index.txt.sig"
 for m in out/*.meta; do files="$files out/$(cut -f3 "$m")"; done
-files="$files $(ls dl/*)"	# sorgenti originali di tutto (programmi e librerie)
+# sorgenti originali dei programmi pubblicati e delle loro librerie (quelle in lib/common.sh)
+for f in $(grep -hoE 'src [^ ]+' lib/common.sh pkgs/*/recipe | cut -d" " -f2 | sort -u); do files="$files dl/$f"; done
 gh release upload packages $files --clobber
 cat out/index.txt | cut -f1,2,6

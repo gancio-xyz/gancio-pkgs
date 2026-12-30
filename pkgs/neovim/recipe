@@ -1,9 +1,9 @@
-VERSION=0.10.3
+VERSION=0.13.0
 DESC="nvim: modern vim editor"
 build() {
-	src neovim-0.10.3.tar.gz https://github.com/neovim/neovim/archive/refs/tags/v0.10.3.tar.gz \
-		39fab47d241da7b9418823cc563c689d522c1c4b2def04036393834f3f1ca94c
-	unpack neovim-0.10.3.tar.gz
+	src neovim-0.13.0.tar.gz https://github.com/neovim/neovim/archive/refs/tags/v0.13.0.tar.gz \
+		1f2ca24d1286b611400d6db83edf46d98d67c0a52fa67d17929d5af3436e55e3
+	unpack neovim-0.13.0.tar.gz
 	# dipendenze (luajit, libuv, tree-sitter...): le scarica cmake.deps con i suoi sha256
 	quiet cmake -S cmake.deps -B .deps -G Ninja -DCMAKE_BUILD_TYPE=Release
 	quiet cmake --build .deps

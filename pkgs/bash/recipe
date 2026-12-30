@@ -1,9 +1,9 @@
-VERSION=5.2.37
+VERSION=5.3
 DESC="GNU bash shell (Claude Code uses it)"
 build() {
-	src bash-5.2.37.tar.gz https://ftp.gnu.org/gnu/bash/bash-5.2.37.tar.gz \
-		9599b22ecd1d5787ad7d3b7bf0c59f312b3396d1e281175dd1f8a4014da621ff
-	unpack bash-5.2.37.tar.gz
+	src bash-5.3.tar.gz https://ftp.gnu.org/gnu/bash/bash-5.3.tar.gz \
+		0d5cd86965f869a26cf64f4b71be7b96f90a3ba8b3d74e27e8e9d9d5550f31ba
+	unpack bash-5.3.tar.gz
 	# termcap interno di bash (niente ncurses): legge /usr/share/terminfo? no, usa $TERM e le
 	# voci compilate dentro (xterm ok)
 	bash_cv_termcap_lib=gnutermcap quiet ./configure --prefix=$PREFIX --enable-static-link \
