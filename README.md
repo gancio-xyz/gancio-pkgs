@@ -16,6 +16,7 @@ linked (musl), for `aarch64`. On the tablet: `pkg install NAME` (`man pkg`).
 | curl | 8.11.1 | transfer data from URLs (https, certificate checks) |
 | neovim | 0.10.3 | `nvim`: modern vim editor |
 | bash | 5.2.37 | GNU bash shell |
+| tailscale | 1.106.6 | reach your own computers from anywhere (small build: no DNS, ssh server, file sharing, logs) |
 | claude-code | installer | downloads the official Claude Code build from Anthropic and checks its sha256 |
 
 ## How it works

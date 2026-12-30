@@ -1,0 +1,26 @@
+VERSION=1.106.6
+DESC="Tailscale: reach your own computers from anywhere (man tailnet)"
+# Solo quello che serve a un tablet: instradamento, connessioni dirette, chiave della rete (tailnet lock), nodi
+# di uscita, QR per l'accesso. Fuori: registri mandati a Tailscale, aggiornamenti da solo (ci pensa pkg), server
+# ssh, condivisione di file, DNS (i nomi li mette "tailnet" in /etc/hosts), gVisor.
+KEEP=cli,osrouter,useroutes,useexitnode,nattraversal,portmapper,udptransport,unixsocketidentity,ipnbus,health,cachenetmap,tailnetlock,qrcodes,bakedroots
+GO=go1.27.5.linux-arm64.tar.gz
+build() {
+	# il compilatore non e' un sorgente da ripubblicare: niente src
+	[ -f $ROOT/dl/$GO ] || curl -fsSL -o $ROOT/dl/$GO https://go.dev/dl/$GO
+	echo "6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea0ebbdb  $ROOT/dl/$GO" | sha256sum -c -s || { echo "sha256 errato: $GO"; exit 1; }
+	rm -rf /tmp/go; tar -xzf $ROOT/dl/$GO -C /tmp
+	src tailscale-1.106.6.tar.gz https://github.com/tailscale/tailscale/archive/refs/tags/v1.106.6.tar.gz \
+		cf9175a76c7167d0bd11d95b084cd896925ed04c48536df7031004345362e18d
+	unpack tailscale-1.106.6.tar.gz
+	# il kernel di gancio non ha netfilter: "off" e' il valore giusto anche per chi usa "tailscale up" a mano
+	sed -i 's/^func defaultNetfilterMode() string {$/&\n\treturn "off"/' cmd/tailscale/cli/up.go
+	grep -A1 '^func defaultNetfilterMode' cmd/tailscale/cli/up.go | grep -q 'return "off"' || { echo "up.go e' cambiato"; exit 1; }
+	# le librerie Go arrivano da proxy.golang.org e sono controllate con go.sum, dentro i sorgenti
+	export PATH=/tmp/go/bin:$PATH GOROOT=/tmp/go GOTOOLCHAIN=local GOFLAGS=-mod=readonly CGO_ENABLED=0 GOCACHE=/tmp/gocache GOPATH=/tmp/gopath
+	tags=$(go run ./cmd/featuretags --min --add=$KEEP) || exit 1
+	quiet go build -tags="$tags" -trimpath -o $D$PREFIX/bin/tailscaled \
+		-ldflags "-s -w -X tailscale.com/version.longStamp=$VERSION -X tailscale.com/version.shortStamp=$VERSION" ./cmd/tailscaled
+	ln -s tailscaled $D$PREFIX/bin/tailscale	# un programma solo: guarda con che nome lo si chiama
+	lic LICENSE PATENTS
+}
