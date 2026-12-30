@@ -15,8 +15,10 @@ sort -o out/index.txt out/index.txt
 # prima riga: quando e' stato fatto. "pkg" rifiuta un elenco piu' vecchio di quello che ha gia', cosi'
 # nessuno puo' riproporre un elenco vecchio (firmato bene) con programmi che hanno falle note
 { printf '#serial\t%s\n' "$(date +%s)"; cat out/index.txt; } > out/index.new && mv out/index.new out/index.txt
-docker run --rm --entrypoint /bin/sh -v "$PWD/out":/o -v "$KEY":/k.pem:ro ${SIGN_IMAGE:-$(docker image inspect gancio-pbuild >/dev/null 2>&1 && echo gancio-pbuild || echo alpine:3.21)} -c \
-	'command -v openssl >/dev/null || apk add -q openssl >/dev/null; openssl pkeyutl -sign -rawin -inkey /k.pem -in /o/index.txt | base64 -w0 > /o/index.txt.sig'
+# la chiave privata entra nel container: niente rete, cosi' non puo' uscirne
+docker run --rm --network none --entrypoint /bin/sh -v "$PWD/out":/o -v "$KEY":/k.pem:ro ${SIGN_IMAGE:-$(docker image inspect gancio-pbuild >/dev/null 2>&1 && echo gancio-pbuild || echo alpine:3.21)} -c \
+	'command -v openssl >/dev/null || { echo "serve un immagine con openssl (gancio-pbuild): qui dentro la rete e spenta"; exit 1; }
+	openssl pkeyutl -sign -rawin -inkey /k.pem -in /o/index.txt -out /tmp/sig && base64 -w0 /tmp/sig > /o/index.txt.sig'
 [ "${1:-}" != index ] || exit 0	# solo indice e firma, per provarlo da un server locale
 gh release view packages >/dev/null 2>&1 || gh release create packages --title "packages" \
 	--notes "Pacchetti per gancio (aarch64, statici). Indice: index.txt (firmato: index.txt.sig). Sorgenti originali allegate."
