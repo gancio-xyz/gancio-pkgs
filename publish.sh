@@ -23,6 +23,6 @@ gh release view packages >/dev/null 2>&1 || gh release create packages --title "
 files="out/index.txt out/index.txt.sig"
 for m in out/*.meta; do files="$files out/$(cut -f3 "$m")"; done
 # sorgenti originali dei programmi pubblicati e delle loro librerie (quelle in lib/common.sh)
-for f in $(grep -hoE 'src [^ ]+' lib/common.sh pkgs/*/recipe | cut -d" " -f2 | sort -u); do files="$files dl/$f"; done
+for f in $(grep -hoE 'src [a-z][^ ]+' lib/common.sh pkgs/*/recipe | cut -d" " -f2 | sort -u); do files="$files dl/$f"; done
 gh release upload packages $files --clobber
 cat out/index.txt | cut -f1,2,6
